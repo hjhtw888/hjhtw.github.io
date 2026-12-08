@@ -22,9 +22,9 @@ h1{font-size:30px;margin:7px 0 2px}
 table{min-width:0}
 thead{display:none}
 tbody{display:block;padding:6px}
-tbody tr{display:grid;grid-template-columns:42px minmax(0,1fr) auto;grid-template-areas:'order store actions' 'done date date' 'track track track';margin:0 0 7px;border:1px solid #f0e4df;border-radius:10px;overflow:hidden;box-shadow:0 3px 10px #71544d09}
+tbody tr{display:grid;grid-template-columns:42px minmax(0,1fr) auto;grid-template-areas:'order store actions' 'done done done' 'date date date' 'track track track';margin:0 0 7px;border:1px solid #f0e4df;border-radius:10px;overflow:hidden;box-shadow:0 3px 10px #71544d09}
 td{display:flex;align-items:center;justify-content:space-between;gap:6px;width:auto;min-width:0;padding:4px 7px;font-size:14px;border-bottom:1px solid #f2ece7}
-td:before{content:attr(data-label);flex:0 0 58px;color:#806a66;font-size:14px;font-weight:600}
+td:before{content:attr(data-label);flex:0 0 58px;color:#806a66;font-size:14px;font-weight:600;white-space:nowrap}
 .col-order{grid-area:order;width:auto;text-align:center;padding:4px 2px;background:#fbf4f1;font-size:16px}
 .col-order:before{display:none}
 .order-num{min-width:22px}
@@ -32,10 +32,10 @@ td:before{content:attr(data-label);flex:0 0 58px;color:#806a66;font-size:14px;fo
 .store-sub{font-size:12px}
 .drag-handle{display:none}
 .complete-cell{grid-area:done;width:auto;text-align:left;justify-content:flex-start;padding-left:7px}
-.complete-cell:before{flex-basis:58px}
+.complete-cell:before{flex-basis:86px}
 .check{width:22px;height:22px;flex:none}
 .date-cell{grid-area:date;padding-right:7px}
-.date-cell:before{flex-basis:58px}
+.date-cell:before{flex-basis:98px}
 .date-box{flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-start;gap:5px;flex-wrap:nowrap}
 .date{width:145px;min-width:120px;min-height:38px;padding:4px 5px;font-size:14px}
 .weekday{font-size:13px}
@@ -181,6 +181,7 @@ render();startSharedSync();
 </script>
 </body>
 </html>
+
 
 
 
