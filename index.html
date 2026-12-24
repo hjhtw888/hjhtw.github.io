@@ -310,7 +310,28 @@ rows.addEventListener('drop',e=>{if(dragged)e.preventDefault()});
 rows.addEventListener('dragend',()=>{if(dragged)dragged.classList.remove('dragging');rows.querySelectorAll('.drag-over').forEach(x=>x.classList.remove('drag-over'));dragged=null;renumber();persist()});
 document.getElementById('add-store').addEventListener('click',()=>{const item={name:'',sub:'',editable:true,packageType:'',done:false,date:'',tracking:''};entries.push(item);appendRow(item,entries.length-1);renumber();persist();rows.querySelector('tr:last-child .store-input')?.focus()});
 document.getElementById('reset').addEventListener('click',()=>{rows.querySelectorAll('.check').forEach(c=>{c.checked=false;setDelivered(c.closest('tr'),false)});persist()});
-document.getElementById('print').addEventListener('click',()=>{enterPrintMode();window.print()});
+function openDeliveryPrintPage(){
+ preparePrintSheet();
+ const popup=window.open('','_blank');
+ if(!popup){enterPrintMode();window.print();return}
+ const doc=popup.document;
+ doc.open();
+ doc.write('<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>門市配送表｜列印版</title><style>'+
+ '@page{size:A4 portrait;margin:10mm}*{box-sizing:border-box}body{margin:0;color:#222;background:#fff;font-family:"Microsoft JhengHei","PingFang TC",sans-serif}'+
+ 'main{max-width:190mm;margin:12px auto;padding:0 3px}h1{font-size:20pt;margin:0 0 4mm}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #aaa;padding:2.3mm 1mm;font-size:9.5pt;line-height:1.4;text-align:left;vertical-align:middle;overflow-wrap:anywhere}th{background:#eee;font-weight:700}.center{text-align:center}.print-done td{background:#f3cbd3;color:#582b36;font-weight:600;print-color-adjust:exact;-webkit-print-color-adjust:exact}.print-done td:nth-child(6){background:#d991a1}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}'+
+ 'nav{padding:10px;text-align:center;background:#f8eeee}button{padding:8px 16px;cursor:pointer}@media print{nav{display:none}main{max-width:none;margin:0;padding:0}body{margin:0}}'+
+ '</style></head><body></body></html>');
+ doc.close();
+ const nav=doc.createElement('nav');
+ const button=doc.createElement('button');button.textContent='列印 A4 直式';button.addEventListener('click',()=>{popup.focus();popup.print()});nav.appendChild(button);
+ const close=doc.createElement('button');close.textContent='關閉';close.addEventListener('click',()=>popup.close());nav.appendChild(close);doc.body.appendChild(nav);
+ const main=doc.createElement('main');
+ const sheet=doc.importNode(document.getElementById('print-sheet'),true);
+ sheet.removeAttribute('id');while(sheet.firstChild)main.appendChild(sheet.firstChild);
+ doc.body.appendChild(main);
+ popup.focus();popup.print();
+}
+document.getElementById('print').addEventListener('click',openDeliveryPrintPage);
 render();startSharedSync();
 </script>
 </body>
