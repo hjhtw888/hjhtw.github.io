@@ -157,6 +157,58 @@ body.print-mode #print-sheet{display:block!important}
  body .wrap{display:none!important}
  body #print-sheet{display:block!important}
 }
+@media screen and (max-width:900px){
+ html,body{width:100%;max-width:100%;overflow-x:clip}
+ .wrap{width:100%;max-width:none;padding:0 0 18px;margin:0}
+ .card{width:100%;border-radius:0;border-inline:0;overflow:visible}
+ .card .table-scroll{width:100%;margin:0;overflow:visible}
+ table{display:block;width:100%;min-width:0;border-collapse:separate}
+ thead{display:none}
+ tbody{display:block;padding:6px}
+ tbody tr{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  grid-template-areas:"order store store actions" "package package package done" "qty100 qty100 qty220 qty220" "date date date date" "track track track track";
+  gap:0;margin:0 0 7px;border:1px solid #eee1dc;border-radius:10px;overflow:visible;
+  background:#fffefd;box-shadow:0 2px 8px #71544d09;
+ }
+ tbody td{display:flex;align-items:center;justify-content:flex-start;gap:5px;width:auto;min-width:0;padding:4px 7px;font-size:14px;white-space:normal;border-bottom:1px solid #f2ece7}
+ tbody td:before{display:none}
+ tbody .col-order{grid-area:order;justify-content:center;padding:4px 0;background:#fbf4f1;width:auto}
+ tbody .col-store{grid-area:store;display:block;padding:5px 4px;overflow-wrap:anywhere;line-height:1.35}
+ .col-store br{display:block}.store-sub{margin:0;font-size:12px}
+ .store-input{width:100%;min-width:0;min-height:32px;padding:4px 5px;font-size:14px}
+ tbody .delete-cell{grid-area:actions;padding:3px;justify-content:flex-end;background:#fbf4f1}
+ .row-actions{display:flex;flex-wrap:nowrap;gap:2px}
+ .move-row,.delete-row{width:25px;height:30px;padding:1px;font-size:15px}
+ tbody .package-cell{grid-area:package}
+ tbody .package-cell:before,tbody .complete-cell:before,tbody .quantity-cell:before,tbody .date-cell:before,tbody .tracking-cell:before{display:block;flex:none;font-size:12px;font-weight:600;color:#806a66;white-space:nowrap}
+ tbody .package-cell:before{content:"規格"}
+ .package-select{width:auto;min-width:0;flex:1;min-height:32px;padding:3px 4px;font-size:14px}
+ tbody .complete-cell{grid-area:done;justify-content:center;padding:3px}
+ tbody .complete-cell:before{content:"已配送"}
+ .check{width:22px;height:22px;flex:none}
+ tbody .quantity-100g{grid-area:qty100}tbody .quantity-220g{grid-area:qty220}
+ tbody .quantity-cell:before{content:attr(data-label)}
+ .quantity-select{width:55px;min-width:0;flex:1;min-height:32px;padding:3px 5px;font-size:14px}
+ tbody .date-cell{grid-area:date}
+ tbody .date-cell:before{content:"配送日"}
+ .date-box{flex:1;min-width:0;display:flex;flex-wrap:nowrap;gap:3px}
+ .date-box .date{flex:1;min-width:0;width:110px;min-height:32px;padding:3px 1px;font-size:14px}
+ .date-box .weekday{flex:none;font-size:12px}
+ tbody .tracking-cell{grid-area:track;border-bottom:0}
+ tbody .tracking-cell:before{content:"黑貓單號"}
+ .tracking{flex:1;min-width:0;width:auto;min-height:32px;padding:3px 6px;font-size:14px}
+ tbody tr.delivered{background:#fbefef}
+ .card .actions{padding:10px 12px}
+}
+@media screen and (max-width:360px){
+ tbody tr{grid-template-columns:32px repeat(2,minmax(0,1fr)) 76px;grid-template-areas:"order store store actions" "package package package done" "qty100 qty100 qty220 qty220" "date date date date" "track track track track"}
+ .move-row,.delete-row{width:23px}
+}
+textarea.store-input{display:block;resize:vertical;line-height:1.35;overflow-wrap:anywhere}
+@media screen and (max-width:900px){
+ textarea.store-input{resize:none;field-sizing:content;height:auto;min-height:32px}
+}
 </style>
 </head>
 <body>
@@ -232,7 +284,7 @@ function appendRow(item,index){
  const handle=document.createElement('button');handle.type='button';handle.className='drag-handle';handle.textContent='⠿';handle.title='拖曳調整順序';handle.setAttribute('aria-label','拖曳調整配送順序');handle.draggable=true;
  tdOrder.append(num,handle);tr.appendChild(tdOrder);
  const tdStore=document.createElement('td');tdStore.className='col-store';tdStore.dataset.label='分店';
- if(item.editable){const input=document.createElement('input');input.type='text';input.className='store-input';input.placeholder='輸入分店名稱';input.setAttribute('aria-label','分店名稱');input.value=item.name||'';tdStore.appendChild(input)}
+ if(item.editable){const input=document.createElement('textarea');input.rows=1;input.className='store-input';input.addEventListener('input',()=>{input.style.height='auto';input.style.height=input.scrollHeight+'px'});input.placeholder='輸入分店名稱';input.setAttribute('aria-label','分店名稱');input.value=item.name||'';tdStore.appendChild(input)}
  else{tdStore.textContent=item.name;if(item.sub){const sub=document.createElement('span');sub.className='store-sub';sub.textContent=item.sub;tdStore.appendChild(document.createElement('br'));tdStore.appendChild(sub)}}
  tr.appendChild(tdStore);
  const tdPackage=document.createElement('td');tdPackage.className='package-cell';tdPackage.dataset.label='包裝規格';const packageSelect=document.createElement('select');packageSelect.className='package-select';packageSelect.setAttribute('aria-label',(item.name||'新分店')+' 包裝規格');[['','選擇規格'],['100g小盒','100g小盒'],['220g禮盒','220g禮盒'],['100g+220g','100g+220g']].forEach(pair=>{const option=document.createElement('option');option.value=pair[0];option.textContent=pair[1];packageSelect.appendChild(option)});packageSelect.value=item.packageType||'';tdPackage.appendChild(packageSelect);tr.appendChild(tdPackage);
@@ -320,7 +372,59 @@ function openDeliveryPrintPage(){
  '@page{size:A4 portrait;margin:10mm}*{box-sizing:border-box}body{margin:0;color:#222;background:#fff;font-family:"Microsoft JhengHei","PingFang TC",sans-serif}'+
  'main{max-width:190mm;margin:12px auto;padding:0 3px}h1{font-size:20pt;margin:0 0 4mm}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #aaa;padding:2.3mm 1mm;font-size:9.5pt;line-height:1.4;text-align:left;vertical-align:middle;overflow-wrap:anywhere}th{background:#eee;font-weight:700}.center{text-align:center}.print-done td{background:#f3cbd3;color:#582b36;font-weight:600;print-color-adjust:exact;-webkit-print-color-adjust:exact}.print-done td:nth-child(6){background:#d991a1}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}'+
  'nav{padding:10px;text-align:center;background:#f8eeee}button{padding:8px 16px;cursor:pointer}@media print{nav{display:none}main{max-width:none;margin:0;padding:0}body{margin:0}}'+
- '</style></head><body></body></html>');
+ '@media screen and (max-width:900px){
+ html,body{width:100%;max-width:100%;overflow-x:clip}
+ .wrap{width:100%;max-width:none;padding:0 0 18px;margin:0}
+ .card{width:100%;border-radius:0;border-inline:0;overflow:visible}
+ .card .table-scroll{width:100%;margin:0;overflow:visible}
+ table{display:block;width:100%;min-width:0;border-collapse:separate}
+ thead{display:none}
+ tbody{display:block;padding:6px}
+ tbody tr{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  grid-template-areas:"order store store actions" "package package package done" "qty100 qty100 qty220 qty220" "date date date date" "track track track track";
+  gap:0;margin:0 0 7px;border:1px solid #eee1dc;border-radius:10px;overflow:visible;
+  background:#fffefd;box-shadow:0 2px 8px #71544d09;
+ }
+ tbody td{display:flex;align-items:center;justify-content:flex-start;gap:5px;width:auto;min-width:0;padding:4px 7px;font-size:14px;white-space:normal;border-bottom:1px solid #f2ece7}
+ tbody td:before{display:none}
+ tbody .col-order{grid-area:order;justify-content:center;padding:4px 0;background:#fbf4f1;width:auto}
+ tbody .col-store{grid-area:store;display:block;padding:5px 4px;overflow-wrap:anywhere;line-height:1.35}
+ .col-store br{display:block}.store-sub{margin:0;font-size:12px}
+ .store-input{width:100%;min-width:0;min-height:32px;padding:4px 5px;font-size:14px}
+ tbody .delete-cell{grid-area:actions;padding:3px;justify-content:flex-end;background:#fbf4f1}
+ .row-actions{display:flex;flex-wrap:nowrap;gap:2px}
+ .move-row,.delete-row{width:25px;height:30px;padding:1px;font-size:15px}
+ tbody .package-cell{grid-area:package}
+ tbody .package-cell:before,tbody .complete-cell:before,tbody .quantity-cell:before,tbody .date-cell:before,tbody .tracking-cell:before{display:block;flex:none;font-size:12px;font-weight:600;color:#806a66;white-space:nowrap}
+ tbody .package-cell:before{content:"規格"}
+ .package-select{width:auto;min-width:0;flex:1;min-height:32px;padding:3px 4px;font-size:14px}
+ tbody .complete-cell{grid-area:done;justify-content:center;padding:3px}
+ tbody .complete-cell:before{content:"已配送"}
+ .check{width:22px;height:22px;flex:none}
+ tbody .quantity-100g{grid-area:qty100}tbody .quantity-220g{grid-area:qty220}
+ tbody .quantity-cell:before{content:attr(data-label)}
+ .quantity-select{width:55px;min-width:0;flex:1;min-height:32px;padding:3px 5px;font-size:14px}
+ tbody .date-cell{grid-area:date}
+ tbody .date-cell:before{content:"配送日"}
+ .date-box{flex:1;min-width:0;display:flex;flex-wrap:nowrap;gap:3px}
+ .date-box .date{flex:1;min-width:0;width:110px;min-height:32px;padding:3px 1px;font-size:14px}
+ .date-box .weekday{flex:none;font-size:12px}
+ tbody .tracking-cell{grid-area:track;border-bottom:0}
+ tbody .tracking-cell:before{content:"黑貓單號"}
+ .tracking{flex:1;min-width:0;width:auto;min-height:32px;padding:3px 6px;font-size:14px}
+ tbody tr.delivered{background:#fbefef}
+ .card .actions{padding:10px 12px}
+}
+@media screen and (max-width:360px){
+ tbody tr{grid-template-columns:32px repeat(2,minmax(0,1fr)) 76px;grid-template-areas:"order store store actions" "package package package done" "qty100 qty100 qty220 qty220" "date date date date" "track track track track"}
+ .move-row,.delete-row{width:23px}
+}
+textarea.store-input{display:block;resize:vertical;line-height:1.35;overflow-wrap:anywhere}
+@media screen and (max-width:900px){
+ textarea.store-input{resize:none;field-sizing:content;height:auto;min-height:32px}
+}
+</style></head><body></body></html>');
  doc.close();
  const nav=doc.createElement('nav');
  const button=doc.createElement('button');button.textContent='列印 A4 直式';button.addEventListener('click',()=>{popup.focus();popup.print()});nav.appendChild(button);
