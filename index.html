@@ -151,6 +151,12 @@ td:before{content:attr(data-label);flex:0 0 58px;color:#806a66;font-size:14px;fo
  .card .add-row,.card .actions{padding-inline:12px}
  .footer{padding-inline:12px}
 }
+body.print-mode .wrap{display:none!important}
+body.print-mode #print-sheet{display:block!important}
+@media print{
+ body .wrap{display:none!important}
+ body #print-sheet{display:block!important}
+}
 </style>
 </head>
 <body>
@@ -189,7 +195,10 @@ function preparePrintSheet(){
   values.forEach((value,col)=>{const td=document.createElement('td');td.textContent=value;if([0,3,4,5].includes(col))td.className='center';tr.appendChild(td)});body.appendChild(tr);
  });
 }
-window.addEventListener('beforeprint',preparePrintSheet);
+function enterPrintMode(){preparePrintSheet();document.body.classList.add('print-mode')}
+function leavePrintMode(){document.body.classList.remove('print-mode')}
+window.addEventListener('beforeprint',enterPrintMode);
+window.addEventListener('afterprint',leavePrintMode);
 
 const defaultStores=[
  {name:'中平',sub:'夾子園',phone:'04-24262281',address:'台中市西屯區中平路1167號'},
@@ -301,7 +310,7 @@ rows.addEventListener('drop',e=>{if(dragged)e.preventDefault()});
 rows.addEventListener('dragend',()=>{if(dragged)dragged.classList.remove('dragging');rows.querySelectorAll('.drag-over').forEach(x=>x.classList.remove('drag-over'));dragged=null;renumber();persist()});
 document.getElementById('add-store').addEventListener('click',()=>{const item={name:'',sub:'',editable:true,packageType:'',done:false,date:'',tracking:''};entries.push(item);appendRow(item,entries.length-1);renumber();persist();rows.querySelector('tr:last-child .store-input')?.focus()});
 document.getElementById('reset').addEventListener('click',()=>{rows.querySelectorAll('.check').forEach(c=>{c.checked=false;setDelivered(c.closest('tr'),false)});persist()});
-document.getElementById('print').addEventListener('click',()=>window.print());
+document.getElementById('print').addEventListener('click',()=>{enterPrintMode();window.print()});
 render();startSharedSync();
 </script>
 </body>
